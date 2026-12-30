@@ -1,0 +1,86 @@
+[package]
+name = "mezn-view"
+version = "0.1.7"
+edition = "2024"
+license = "MIT"
+description = "Lightweight image and comic archive viewer"
+repository = "https://github.com/cog200fvi/mezn-view"
+
+[dependencies]
+avif-decode = { version = "3.0", default-features = false }
+dirs = "7"
+eframe = { version = "0.38", default-features = false, features = ["glow", "wayland", "x11"] }
+encoding_rs = "0.8"
+fast_image_resize = { version = "6.2", default-features = false, features = ["std", "only_u8x4"] }
+fontdb = { version = "0.23", default-features = false, features = ["fs", "memmap"] }
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tga", "webp"] }
+jxl = "0.8.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+rfd = { version = "0.18", default-features = false }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(not(windows))'.dependencies]
+rfd = "0.18"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[build-dependencies]
+winres = "0.1"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+[package.metadata.deb]
+maintainer = "cog200fvi"
+section = "graphics"
+priority = "optional"
+depends = "libc6, libgcc-s1, libgl1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libxcursor1, libxi6, libxrandr2"
+assets = [
+    ["target/release/mezn-view", "usr/bin/mezn-view", "755"],
+    ["assets/mezn-view.desktop", "usr/share/applications/mezn-view.desktop", "644"],
+    ["assets/icon-256.png", "usr/share/icons/hicolor/256x256/apps/mezn-view.png", "644"],
+    ["assets/icon-128.png", "usr/share/icons/hicolor/128x128/apps/mezn-view.png", "644"],
+    ["assets/icon-64.png", "usr/share/icons/hicolor/64x64/apps/mezn-view.png", "644"],
+    ["assets/icon-48.png", "usr/share/icons/hicolor/48x48/apps/mezn-view.png", "644"],
+    ["LICENSE", "usr/share/doc/mezn-view/copyright", "644"],
+    ["README.md", "usr/share/doc/mezn-view/README.md", "644"],
+]
+
+# Keep decoder hot loops at full optimization; the rest favors size.
+[profile.release.package.jxl]
+opt-level = 3
+
+[profile.release.package.rav1d]
+opt-level = 3
+
+[profile.release.package.avif-decode]
+opt-level = 3
+
+[profile.release.package.image]
+opt-level = 3
+
+[profile.release.package.image-webp]
+opt-level = 3
+
+[profile.release.package.zune-jpeg]
+opt-level = 3
+
+[profile.release.package.png]
+opt-level = 3
+
+[profile.release.package.fast_image_resize]
+opt-level = 3
